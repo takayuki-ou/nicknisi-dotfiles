@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # abort if we're already inside a TMUX session
-[ "$TMUX" == "" ] || exit 0
+[ "$TMUX" == "" ] || echo "we are in the session" && exit 0
 
 # present menu for user to choose which workspace to open
 PS3="Please choose your session: "

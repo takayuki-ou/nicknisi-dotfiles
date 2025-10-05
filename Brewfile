@@ -8,9 +8,6 @@ if OS.mac?
   cask "font-fira-code-nerd-font"
   cask "font-jetbrains-mono-nerd-font"
 
-elsif OS.linux?
-  
-  brew "xclip"
 end
 
 tap "homebrew/bundle"
@@ -24,15 +21,20 @@ brew "git"
 brew "git-delta"
 brew "grep"
 brew "hello"
+brew "lazygit"
+brew "neofetch"
 brew "neovim"
 brew "python@3.13"
+brew "ripgrep"
+brew "shellcheck"
 brew "stylua"
-brew "utf8proc", args: ["HEAD"]
 brew "tmux"
 brew "tree"
+brew "utf8proc", args: ["HEAD"]
 brew "vim"
 brew "wget"
+brew "wdiff"
 brew "xclip"
 brew "xsel"
 brew "zsh"
-brew "ripgrep"
+brew "gcc"

@@ -99,5 +99,9 @@ return {
     opts = { '*' },
   },
 
-
+  {
+    'tribela/transparent.nvim',
+    event = 'VimEnter',
+    config = true,
+  }
 }

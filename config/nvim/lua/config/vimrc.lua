@@ -15,6 +15,7 @@ vim.keymap.set('i', '[', '[]<Left>', {noremap = true})
 vim.keymap.set('i', '(', '()<Left>', {noremap = true})
 vim.keymap.set('n', '<S-h>', '0', { noremap = true })
 vim.keymap.set('n', '<S-l>', '$', { noremap = true })
+-- noice --
 vim.keymap.set('n', '<C-j>', ':bnext<CR>', { noremap = true })
 vim.keymap.set('n', '<C-k>', ':bprevious<CR>', { noremap = true })
 

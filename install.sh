@@ -10,7 +10,7 @@ COLOR_YELLOW="\033[1;33m"
 COLOR_NONE="\033[0m"
 
 linkables=(
-  ".Brewfile",
+  "Brewfile",
   "config/zsh/.zshrc"
   "config/zsh/.zshenv"
   "config/zsh/.zprofile"
@@ -200,13 +200,18 @@ setup_homebrew() {
   if test ! "$(command -v brew)"; then
     info "Homebrew not installed. Installing."
     # Run as a login shell (non-interactive) so that the script doesn't pause for user input
-    curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh | bash --login
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    # curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh | bash --login
   fi
 
   if [ "$(uname)" == "Linux" ]; then
     test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
     test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
     test -r ~/.bash_profile && echo "eval \$($(brew --prefix)/bin/brew shellenv)" >>~/.bash_profile
+    echo >> /home/uiwns/.bashrc
+    echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"' >> /home/uiwns/.bashrc
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    echo 'you may need to follow next-step instruction'
   fi
 
   # install brew dependencies from Brewfile

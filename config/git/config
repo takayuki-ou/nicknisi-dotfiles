@@ -177,3 +177,6 @@
 [rebase]
     instructionFormat = "[%an - %ar] %s"
     autoStash = true
+[user]
+	email = uiwns625@gmail.com
+	name = takayuki sumimoto

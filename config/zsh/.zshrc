@@ -149,6 +149,11 @@ else
   fi
 fi
 
+# Hook direnv 
+if [[ -x "$(command -v direnv)" ]]; then
+  eval "$direnv hook zsh)"
+fi
+
 # Detect which `ls` flavor is in use
 if ls --color > /dev/null 2>&1; then # GNU `ls`
     colorflag="--color"
@@ -162,11 +167,19 @@ fi
 [[ -a ~/.localrc ]] && source ~/.localrc
 
 # look for all .zsh files and source them
-for file in "$ZDOTDIR/.zsh_prompt" "$ZDOTDIR/.zsh_aliases"; do
-    if [ -f $file ]; then
-        source $file
-    fi
-done
+# alias
+if [[ -f "$ZDOTDIR/.zsh_aliases" ]];then
+  source "$ZDOTDIR/.zsh_aliases"
+fi
+
+# custom prompt
+if [[ $TERM_PROGRAM == "tmux" ]]; then
+  if [[ -f "$ZDOTDIR/.zsh_prompt" ]]; then
+    source "$ZDOTDIR/.zsh_prompt"
+  else
+    echo prompt not loaded
+  fi
+fi
 
 # show directory info when cd
 chpwd() {
@@ -178,3 +191,5 @@ chpwd() {
 }
 
 autoload chpwd
+
+# [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"

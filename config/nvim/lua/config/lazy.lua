@@ -15,11 +15,12 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Make sure to setup `mapleader` and `maplocalleader` before
+-- make sure to setup `mapleader` and `maplocalleader` before
 -- loading lazy.nvim so that mappings are correct.
 -- This is also a good place to setup other settings (vim.opt)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
+vim.opt.termguicolors = true
 
 require("config.vimrc")
 
@@ -35,10 +36,17 @@ require("lazy").setup({
   -- automatically check for plugin updates
   checker = { enabled = true },
 })
+vim.cmd("colorscheme vague")
+vim.keymap.set("n", "<leader>nh", "<cmd>NoiceHistory<CR>")
 
 -- Setup lualine.nvim
 require("lualine").setup({
-  options = { 
+  options = {
+    theme = "horizon",
     icons_enabled = true,
   },
+})
+
+require("notify").setup({
+  background_colour = "#000000",
 })
