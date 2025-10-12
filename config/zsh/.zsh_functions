@@ -133,3 +133,17 @@ zfetch() {
   fi
 }
 
+# Show pop-up window listing ghq repository, then cd into the selected repository.
+ghq-popup() {
+    local repo_path
+    repo_path=$(ghq list -p | fzf --tmux 80% --layout=reverse --border \
+      --preview 'tree -C {}' \
+      --preview-window right)
+    if [[ -n "$repo_path" ]]; then
+        BUFFER="cd ${(q)repo_path}"
+        zle accept-line
+    fi
+}
+zle -N ghq-popup
+bindkey '^g' ghq-popup
+

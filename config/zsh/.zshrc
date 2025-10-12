@@ -1,4 +1,4 @@
-clear
+# clear
 
 export ZSH=$DOTFILES/zsh
 
@@ -151,7 +151,7 @@ fi
 
 # Hook direnv 
 if [[ -x "$(command -v direnv)" ]]; then
-  eval "$direnv hook zsh)"
+  eval "$(direnv hook zsh)"
 fi
 
 # Detect which `ls` flavor is in use
@@ -166,20 +166,10 @@ fi
 # If a ~/.localrc zshrc exists, source it
 [[ -a ~/.localrc ]] && source ~/.localrc
 
-# look for all .zsh files and source them
-# alias
-if [[ -f "$ZDOTDIR/.zsh_aliases" ]];then
-  source "$ZDOTDIR/.zsh_aliases"
-fi
-
-# custom prompt
-if [[ $TERM_PROGRAM == "tmux" ]]; then
-  if [[ -f "$ZDOTDIR/.zsh_prompt" ]]; then
-    source "$ZDOTDIR/.zsh_prompt"
-  else
-    echo prompt not loaded
-  fi
-fi
+# source local and config files
+ for file in ~/.zshrc.local ~/.localrc "$ZDOTDIR/.zsh_prompt" "$ZDOTDIR/.zsh_aliases"; do
+   [[ -f "$file" ]] && source "$file"
+ done
 
 # show directory info when cd
 chpwd() {
@@ -189,7 +179,44 @@ chpwd() {
     ll
   fi
 }
-
-autoload chpwd
+add-zsh-hook chpwd
 
 # [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
+
+# pnpm
+export PNPM_HOME="/home/uiwns/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+SF_AC_ZSH_SETUP_PATH=/home/uiwns/.cache/sf/autocomplete/zsh_setup && test -f $SF_AC_ZSH_SETUP_PATH && source $SF_AC_ZSH_SETUP_PATH; # sf autocomplete setup
+#compdef pnpm
+###-begin-pnpm-completion-###
+if type compdef &>/dev/null; then
+  _pnpm_completion () {
+    local reply
+    local si=$IFS
+
+    IFS=$'\n' reply=($(COMP_CWORD="$((CURRENT-1))" COMP_LINE="$BUFFER" COMP_POINT="$CURSOR" SHELL=zsh pnpm completion-server -- "${words[@]}"))
+    IFS=$si
+
+    if [ "$reply" = "__tabtab_complete_files__" ]; then
+      _files
+    else
+      _describe 'values' reply
+    fi
+  }
+  # When called by the Zsh completion system, this will end with
+  # "loadautofunc" when initially autoloaded and "shfunc" later on, otherwise,
+  # the script was "eval"-ed so use "compdef" to register it with the
+  # completion system
+  if [[ $zsh_eval_context == *func ]]; then
+    _pnpm_completion "$@"
+  else
+    compdef _pnpm_completion pnpm
+  fi
+fi
+###-end-pnpm-completion-###
+
