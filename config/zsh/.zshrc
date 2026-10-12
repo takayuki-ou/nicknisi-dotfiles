@@ -3,7 +3,7 @@
 export ZSH=$DOTFILES/zsh
 
 source "$ZDOTDIR/.zsh_functions"
-
+source $HOME/.config/wezterm/assets/wezterm.sh
 ########################################################
 # Configuration
 ########################################################
@@ -220,3 +220,9 @@ if type compdef &>/dev/null; then
 fi
 ###-end-pnpm-completion-###
 
+## java 
+export PATH="/home/linuxbrew/.linuxbrew/opt/openjdk@21/bin:$PATH"
+export CPPFLAGS="-I/home/linuxbrew/.linuxbrew/opt/openjdk@21/include"
+
+## uv
+export PATH="$HOME/.local/bin:$PATH"

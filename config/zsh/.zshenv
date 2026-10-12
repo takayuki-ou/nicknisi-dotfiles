@@ -31,3 +31,6 @@ typeset -aU path
 
 export EDITOR='nvim'
 export GIT_EDITOR='nvim'
+
+# uv
+export PATH="/home/uiwns/.local/bin:$PATH"
