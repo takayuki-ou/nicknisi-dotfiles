@@ -95,11 +95,13 @@ export ZPLUGDIR="$CACHEDIR/zsh/plugins"
 # array containing plugin information (managed by zfetch)
 typeset -A plugins
 
-zfetch mafredri/zsh-async async.plugin.zsh
-zfetch zsh-users/zsh-syntax-highlighting
-zfetch zsh-users/zsh-autosuggestions
 zfetch grigorii-zander/zsh-npm-scripts-autocomplete
-zfetch Aloxaf/fzf-tab
+
+if is_terminal_emulator; then
+    zfetch mafredri/zsh-async async.plugin.zsh
+    zfetch zsh-users/zsh-autosuggestions
+    zfetch Aloxaf/fzf-tab
+fi
 
 if [[ -x "$(command -v fnm)" ]]; then
     eval "$(fnm env --use-on-cd)"
@@ -110,9 +112,10 @@ fi
 ########################################################
 # Setup
 ########################################################
-
 if [ -f $HOME/.fzf.zsh ]; then
   source $HOME/.fzf.zsh
+else
+  source <(fzf --zsh)
   export FZF_TMUX_OPTS="-p 80%"
   export FZF_DEFAULT_COMMAND='fd --type f'
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
@@ -128,12 +131,25 @@ fi
 
 # add color to man pages
 export MANROFFOPT='-c'
-export LESS_TERMCAP_mb=$(tput bold; tput setaf 2)
-export LESS_TERMCAP_md=$(tput bold; tput setaf 6)
+if is_terminal_emulator; then
+  export LESS_TERMCAP_mb=$(tput bold; tput setaf 2)
+  export LESS_TERMCAP_md=$(tput bold; tput setaf 6)
+  export LESS_TERMCAP_so=$(tput bold; tput setaf 3; tput setab 4)
+  export LESS_TERMCAP_us=$(tput smul; tput bold; tput setaf 7)
+else
+  export LESS_TERMCAP_mb=$(tput setaf 2)
+  export LESS_TERMCAP_md=$(tput setaf 6)
+  export LESS_TERMCAP_so=$(tput setaf 3; tput setab 4)
+  export LESS_TERMCAP_us=$(tput smul; tput setaf 7)
+  if [[ -f "$XDG_CONFIG_HOME/git/nobold.gitconfig" ]]; then
+    export GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0=include.path
+    export GIT_CONFIG_VALUE_0="$XDG_CONFIG_HOME/git/nobold.gitconfig"
+  fi
+  export EZA_COLORS="reset:di=34:ln=36:ex=32:fi=0:ur=33:uw=31:ux=32:ue=32:gr=33:gw=31:gx=32:tr=33:tw=31:tx=32:su=35:sf=35:xa=36:da=34:nb=32:nk=32:nm=33:ng=31:nt=31:ub=32:uk=32:um=33:ug=31:ut=31:sn=32:sb=32:uu=33:un=33:gu=33:gn=33:ga=32:gm=34:gd=31:gv=33:gt=35:gi=90:gc=31:hd=4:xx=90"
+fi
 export LESS_TERMCAP_me=$(tput sgr0)
-export LESS_TERMCAP_so=$(tput bold; tput setaf 3; tput setab 4)
 export LESS_TERMCAP_se=$(tput rmso; tput sgr0)
-export LESS_TERMCAP_us=$(tput smul; tput bold; tput setaf 7)
 export LESS_TERMCAP_ue=$(tput rmul; tput sgr0)
 export LESS_TERMCAP_mr=$(tput rev)
 export LESS_TERMCAP_mh=$(tput dim)
@@ -168,6 +184,11 @@ for file in "$ZDOTDIR/.zsh_prompt" "$ZDOTDIR/.zsh_aliases"; do
     fi
 done
 
+# zsh-syntax-highlighting must be sourced after all widgets/plugins
+if is_terminal_emulator; then
+    zfetch zsh-users/zsh-syntax-highlighting
+fi
+
 # show directory info when cd
 chpwd() {
   if [[ $(pwd) == $HOME ]]; then
@@ -178,3 +199,4 @@ chpwd() {
 }
 
 autoload chpwd
+export PATH=/opt/homebrew/opt/openjdk/bin:$PATH

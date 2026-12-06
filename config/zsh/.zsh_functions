@@ -49,6 +49,48 @@ prepend_path() {
   )
 }
 
+is_terminal_emulator() {
+  # Exclude missing/dumb terminals
+  [[ -n "$TERM" && "$TERM" != "dumb" ]] || return 1
+
+  # Exclude IDE / editor / agent embedded terminals even if env vars were inherited
+  case "${TERM_PROGRAM:l}" in
+    vscode|zed|cursor|antigravity|windsurf|emacs)
+      return 1
+      ;;
+  esac
+
+  if [[ -n "$VSCODE_SHELL_INTEGRATION" || -n "$VSCODE_INJECTION" || -n "$VSCODE_IPC_HOOK_CLI" \
+     || -n "$ANTIGRAVITY_AGENT" || -n "$CURSOR_TRACE_ID" \
+     || -n "$INSIDE_EMACS" || -n "$ZED_TERM" \
+     || "$TERMINAL_EMULATOR" == JetBrains* ]]; then
+    return 1
+  fi
+
+  # Allow known standalone terminal emulators (and tmux sessions started from them)
+  case "$TERM_PROGRAM" in
+    Apple_Terminal|iTerm.app|ghostty|WezTerm|Alacritty|alacritty|WarpTerminal|Hyper|Tabby|rio|Rio|Contour|mintty|tmux)
+      return 0
+      ;;
+  esac
+
+  case "$TERM" in
+    xterm-kitty|xterm-ghostty|alacritty|alacritty-*|wezterm|foot|foot-*|rxvt*|st-*)
+      return 0
+      ;;
+  esac
+
+  if [[ -n "$TMUX" || -n "$KITTY_WINDOW_ID" || -n "$GHOSTTY_RESOURCES_DIR" \
+     || -n "$WEZTERM_PANE" || -n "$WEZTERM_EXECUTABLE" \
+     || -n "$ALACRITTY_SOCKET" || -n "$ALACRITTY_WINDOW_ID" \
+     || -n "$ITERM_SESSION_ID" || -n "$KONSOLE_VERSION" \
+     || -n "$GNOME_TERMINAL_SCREEN" || -n "$VTE_VERSION" ]]; then
+    return 0
+  fi
+
+  return 1
+}
+
 zfetch() {
   # Terminal colors
   TC='\e['

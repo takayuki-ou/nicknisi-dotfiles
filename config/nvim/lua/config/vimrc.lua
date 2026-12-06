@@ -1,4 +1,5 @@
 -- options --
+vim.opt.termguicolors = true
 vim.opt.relativenumber = true
 vim.opt.syntax = "on"
 vim.opt.showmatch = true -- highlight bracket

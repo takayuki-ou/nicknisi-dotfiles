@@ -1,3 +1,13 @@
+if ! typeset -f is_terminal_emulator >/dev/null || ! is_terminal_emulator; then
+    if [[ "$TERM" == "dumb" ]]; then
+        PROMPT='%~ %# '
+    else
+        PROMPT='%F{cyan}%~%f %(?.%F{green}.%F{red})%#%f '
+    fi
+    RPROMPT=''
+    return 0
+fi
+
 autoload -Uz vcs_info
 autoload -Uz add-zsh-hook
 setopt prompt_subst
