@@ -1,0 +1,25 @@
+# Non-bold color overrides for embedded terminals where ANSI bold causes font fallback / misalignment
+[alias]
+    l = log --graph --pretty=format:'%Cred%h%Creset %C(blue)%an%C(reset) - %s - %Creset %C(yellow)%d%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative
+[color "branch"]
+    current = green
+    local = green
+    remote = red
+[color "diff"]
+    meta = yellow
+    frag = magenta
+    old = red
+    new = green
+[color "status"]
+    added = green
+    changed = yellow
+    untracked = red
+[color "decorate"]
+    branch = green
+    remoteBranch = red
+    tag = yellow
+    stash = magenta
+    HEAD = cyan
+[delta "decorations"]
+    commit-decoration-style = yellow box ul
+    file-style = yellow ul
