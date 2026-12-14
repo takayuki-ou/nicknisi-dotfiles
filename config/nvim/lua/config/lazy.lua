@@ -50,7 +50,7 @@ vim.api.nvim_create_autocmd("ColorScheme", { callback = float_hl })
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "lazy",
   callback = function()
-    vim.wo.winblend = 20
+    vim.wo.winblend = 40
   end,
 })
 
