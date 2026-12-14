@@ -34,7 +34,17 @@ require("lazy").setup({
   -- install = { colorscheme = { "" } },
   -- automatically check for plugin updates
   checker = { enabled = true },
+  -- Note: backdrop is skipped when Normal has no bg (transparent colorscheme),
+  -- so give the popup an opaque bg instead (see below).
 })
+
+-- Make floating windows (:Lazy etc.) stand out on a transparent colorscheme
+local function float_hl()
+  vim.api.nvim_set_hl(0, "NormalFloat", { bg = "#30373b" })
+  vim.api.nvim_set_hl(0, "LazyNormal", { bg = "#30373b" })
+end
+float_hl()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = float_hl })
 
 -- Setup lualine.nvim
 require("lualine").setup({
