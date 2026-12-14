@@ -1,4 +1,6 @@
-if ! typeset -f is_terminal_emulator >/dev/null || ! is_terminal_emulator; then
+# Rich prompt needs zsh-async, which .zshrc loads under the same ZSH_RICH_UI flag.
+# Fall back to the plain prompt if either is missing (e.g. plugin clone failed).
+if (( ! ${ZSH_RICH_UI:-0} )) || ! typeset -f async_init >/dev/null; then
     if [[ "$TERM" == "dumb" ]]; then
         PROMPT='%~ %# '
     else
@@ -15,15 +17,15 @@ setopt prompt_subst
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git*' formats ' %b'
 
-exists() {
+_prompt_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
-bold() {
+_prompt_bold() {
     echo -n "%B$1%b"
 }
 
-write() {
+_prompt_write() {
     local color content bold
     [[ -n "$1" ]] && color="%F{$1}" || color="%f"
     [[ -n "$2" ]] && content="$2" || content=""
@@ -35,7 +37,7 @@ write() {
     echo -n "%{%b%f%}"
 }
 
-is_git() {
+_prompt_is_git() {
     [[ $(command git rev-parse --is-inside-work-tree 2>/dev/null) == true ]]
 }
 
@@ -59,13 +61,13 @@ node_prompt() {
     local version=''
     local node_icon='\ue718'
 
-    if exists node; then
+    if _prompt_exists node; then
         version=$(node -v 2>/dev/null)
     fi
 
-    [[ -n version ]] || return
+    [[ -n $version ]] || return
 
-    write '029' "$node_icon $version"
+    _prompt_write '029' "$node_icon $version"
 }
 
 git_status_done() {
@@ -76,7 +78,7 @@ git_status_done() {
 
 git_status() {
     cd -q "$1"
-    is_git || return
+    _prompt_is_git || return
 
     vcs_info
 
@@ -89,17 +91,17 @@ git_status() {
     local INDEX git_status=""
 
     GIT_SYMBOL=" "
-    GIT_STATUS_ADDED=$(write '002' ' ')
-    GIT_STATUS_MODIFIED=$(write '003' ' ')
-    GIT_STATUS_UNTRACKED=$(write '009' ' ')
-    GIT_STATUS_RENAMED=$(write '208' ' ')
-    GIT_STATUS_DELETED=$(write '161' '󰮉 ')
-    GIT_STATUS_STASHED=$(write '003' ' ')
-    GIT_STATUS_UNMERGED=$(write '016' '󰧁 ')
-    GIT_STATUS_AHEAD=$(write '012' ' ')
-    GIT_STATUS_BEHIND=$(write '011' ' ')
-    GIT_STATUS_DIVERGED=$(write '012' '󰧈 ')
-    GIT_STATUS_CLEAN=$(write '002' ' ')
+    GIT_STATUS_ADDED=$(_prompt_write '002' ' ')
+    GIT_STATUS_MODIFIED=$(_prompt_write '003' ' ')
+    GIT_STATUS_UNTRACKED=$(_prompt_write '009' ' ')
+    GIT_STATUS_RENAMED=$(_prompt_write '208' ' ')
+    GIT_STATUS_DELETED=$(_prompt_write '161' '󰮉 ')
+    GIT_STATUS_STASHED=$(_prompt_write '003' ' ')
+    GIT_STATUS_UNMERGED=$(_prompt_write '016' '󰧁 ')
+    GIT_STATUS_AHEAD=$(_prompt_write '012' ' ')
+    GIT_STATUS_BEHIND=$(_prompt_write '011' ' ')
+    GIT_STATUS_DIVERGED=$(_prompt_write '012' '󰧈 ')
+    GIT_STATUS_CLEAN=$(_prompt_write '002' ' ')
 
     INDEX=$(command git status --porcelain -b 2>/dev/null)
 
@@ -172,18 +174,20 @@ git_status() {
 
     [[ -n "$git_status" ]] || git_status="$GIT_STATUS_CLEAN"
 
-    bold "$git_status"
-    write '241' "$git_branch"
+    _prompt_bold "$git_status"
+    _prompt_write '241' "$git_branch"
 }
 
 async_init
+# async_start_worker is a no-op when the worker already exists, so re-sourcing (rr!) is safe
 async_start_worker vcs_info
 async_register_callback vcs_info git_status_done
 
-add-zsh-hook precmd () {
+_prompt_precmd() {
     print -P "\n\e[1m%F{075}%~\e[0m $(node_prompt)"
     async_job vcs_info git_status "$PWD"
 }
+add-zsh-hook precmd _prompt_precmd
 
 
 export PROMPT='%(?.%F{006}.%F{009})$PROMPT_SYMBOL%f '

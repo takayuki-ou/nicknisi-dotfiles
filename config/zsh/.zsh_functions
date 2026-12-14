@@ -1,7 +1,14 @@
 #!/usr/bin/env zsh
 #
-autoload -Uz compinit
-compinit
+# NOTE: sourced from .zshrc after compinit has run (compdef is used below).
+
+# define the code directory
+# This is where my code exists and where I want the `c` autocomplete to work from exclusively
+if [[ -d ~/code ]]; then
+  export CODE_DIR=~/code
+elif [[ -d ~/Developer ]]; then
+  export CODE_DIR=~/Developer
+fi
 
 c() {
   cd $CODE_DIR/$1
@@ -90,6 +97,11 @@ is_terminal_emulator() {
 
   return 1
 }
+
+# Evaluate the terminal detection exactly once. Everything else (plugins, prompt,
+# aliases, tmux auto-start) must read this flag instead of calling is_terminal_emulator.
+typeset -gi ZSH_RICH_UI=0
+is_terminal_emulator && ZSH_RICH_UI=1
 
 zfetch() {
   # Terminal colors

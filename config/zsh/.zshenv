@@ -19,15 +19,15 @@ export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 [[ -d "$CACHEDIR" ]] || mkdir -p "$CACHEDIR"
 [[ -d "$VIM_TMP" ]] || mkdir -p "$VIM_TMP"
 
+# defaults first, so that ~/.zshenv.local can override them
+export EDITOR='nvim'
+export GIT_EDITOR='nvim'
+
 [[ -f ~/.zshenv.local ]] && source ~/.zshenv.local
 
 fpath=(
-    $DOTFILES/config/zsh/functions
     /usr/local/share/zsh/site-functions
     $fpath
 )
 
 typeset -aU path
-
-export EDITOR='nvim'
-export GIT_EDITOR='nvim'

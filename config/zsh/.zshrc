@@ -1,29 +1,21 @@
 clear
 
-export ZSH=$DOTFILES/zsh
-
-source "$ZDOTDIR/.zsh_functions"
-
 ########################################################
 # Configuration
 ########################################################
 
-# initialize autocomplete
+# initialize autocomplete (the only compinit call; .zsh_functions uses compdef)
 autoload -U compinit add-zsh-hook
 compinit
+
+# helper functions + ZSH_RICH_UI flag (single terminal detection)
+source "$ZDOTDIR/.zsh_functions"
 
 prepend_path /usr/local/opt/grep/libexec/gnubin
 prepend_path /usr/local/sbin
 prepend_path $DOTFILES/bin
 prepend_path $HOME/bin
-
-# define the code directory
-# This is where my code exists and where I want the `c` autocomplete to work from exclusively
-if [[ -d ~/code ]]; then
-    export CODE_DIR=~/code
-elif [[ -d ~/Developer ]]; then
-    export CODE_DIR=~/Developer
-fi
+prepend_path /opt/homebrew/opt/openjdk/bin
 
 # display how long all tasks over 10 seconds take
 export REPORTTIME=10
@@ -97,7 +89,7 @@ typeset -A plugins
 
 zfetch grigorii-zander/zsh-npm-scripts-autocomplete
 
-if is_terminal_emulator; then
+if (( ZSH_RICH_UI )); then
     zfetch mafredri/zsh-async async.plugin.zsh
     zfetch zsh-users/zsh-autosuggestions
     zfetch Aloxaf/fzf-tab
@@ -112,26 +104,27 @@ fi
 ########################################################
 # Setup
 ########################################################
+export FZF_TMUX_OPTS="-p 80%"
+export FZF_DEFAULT_COMMAND='fd --type f'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_CTRL_T_OPTS="--tmux 80% \
+  --preview 'bat -n --color=always {}' \
+  --preview-window right"
+export FZF_ALT_C_COMMAND="fd --type d"
+export FZF_ALT_C_OPTS="--tmux 80% \
+  --preview 'tree -C {}' \
+  --preview-window right"
+export FZF_DEFAULT_OPTS="--color bg:-1,bg+:-1,fg:-1,fg+:#feffff,hl:#993f84,hl+:#d256b5,info:#676767,prompt:#676767,pointer:#676767"
+
 if [ -f $HOME/.fzf.zsh ]; then
   source $HOME/.fzf.zsh
 else
   source <(fzf --zsh)
-  export FZF_TMUX_OPTS="-p 80%"
-  export FZF_DEFAULT_COMMAND='fd --type f'
-  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-  export FZF_CTRL_T_OPTS="--tmux 80% \
-    --preview 'bat -n --color=always {}' \
-    --preview-window right"
-  export FZF_ALT_C_COMMAND="fd --type d"
-  export FZF_ALT_C_OPTS="--tmux 80% \
-    --preview 'tree -C {}' \
-    --preview-window right"
-  export FZF_DEFAULT_OPTS="--color bg:-1,bg+:-1,fg:-1,fg+:#feffff,hl:#993f84,hl+:#d256b5,info:#676767,prompt:#676767,pointer:#676767"
 fi
 
 # add color to man pages
 export MANROFFOPT='-c'
-if is_terminal_emulator; then
+if (( ZSH_RICH_UI )); then
   export LESS_TERMCAP_mb=$(tput bold; tput setaf 2)
   export LESS_TERMCAP_md=$(tput bold; tput setaf 6)
   export LESS_TERMCAP_so=$(tput bold; tput setaf 3; tput setab 4)
@@ -165,13 +158,6 @@ else
   fi
 fi
 
-# Detect which `ls` flavor is in use
-if ls --color > /dev/null 2>&1; then # GNU `ls`
-    colorflag="--color"
-else # macOS `ls`
-    colorflag="-G"
-fi
-
 # If a ~/.zshrc.local exists, source it
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 # If a ~/.localrc zshrc exists, source it
@@ -185,7 +171,7 @@ for file in "$ZDOTDIR/.zsh_prompt" "$ZDOTDIR/.zsh_aliases"; do
 done
 
 # zsh-syntax-highlighting must be sourced after all widgets/plugins
-if is_terminal_emulator; then
+if (( ZSH_RICH_UI )); then
     zfetch zsh-users/zsh-syntax-highlighting
 fi
 
@@ -199,4 +185,3 @@ chpwd() {
 }
 
 autoload chpwd
-export PATH=/opt/homebrew/opt/openjdk/bin:$PATH
