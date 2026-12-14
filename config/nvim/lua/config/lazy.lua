@@ -46,6 +46,14 @@ end
 float_hl()
 vim.api.nvim_create_autocmd("ColorScheme", { callback = float_hl })
 
+-- :Lazy window transparency (0 = opaque, 100 = fully transparent; see :help 'winblend')
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "lazy",
+  callback = function()
+    vim.wo.winblend = 20
+  end,
+})
+
 -- Setup lualine.nvim
 require("lualine").setup({
   options = { 
