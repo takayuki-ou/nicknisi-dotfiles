@@ -6,7 +6,16 @@ clear
 
 # initialize autocomplete (the only compinit call; .zsh_functions uses compdef)
 autoload -U compinit add-zsh-hook
-compinit
+# Rebuild the dump (with its security check) at most once a day; otherwise
+# load it as-is with -C, which skips the slow scan of $fpath.
+_zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
+_zcompdump_stale=( "$_zcompdump"(N.mh+24) )
+if [[ ! -f "$_zcompdump" || -n "$_zcompdump_stale" ]]; then
+  compinit
+else
+  compinit -C
+fi
+unset _zcompdump _zcompdump_stale
 
 # helper functions + ZSH_RICH_UI flag (single terminal detection)
 source "$ZDOTDIR/.zsh_functions"
