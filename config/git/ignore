@@ -21,3 +21,10 @@ tscommand*.txt
 
 # npm things
 npm-debug.log
+
+# Claude Code local files
+**/.claude/settings.local.json
+**/CLAUDE.local.md
+
+# Playwright CLI artifacts
+.playwright-cli/

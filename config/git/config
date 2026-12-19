@@ -1,11 +1,6 @@
 # vim:ft=gitconfig
 [init]
     defaultBranch = main
-[include]
-    # A local gitconfig, outside of version control.
-    # If the file doesn't exist it is silently ignored
-    path = ~/.gitconfig-local
-    path = ~/Developer/ghq/github.com/dandavison/delta/themes.gitconfig
 [alias]
     # list all aliases
     la = "!git config -l | grep alias | cut -c 7-"
@@ -21,6 +16,9 @@
     br = branch -v
     addnw = "!sh -c 'git diff -U0 -w --no-color \"$@\" | git apply --cached --ignore-whitespace --unidiff-zero -'"
     cane = commit --amend --no-edit
+
+    # force push - use force-with-lease to avoid overwriting other people's work
+    fp = push --force-with-lease
 
     # gh commands
     browse = "!gh repo view --web"
@@ -177,3 +175,11 @@
 [rebase]
     instructionFormat = "[%an - %ar] %s"
     autoStash = true
+
+# Included last so that a machine-local file can override any tracked default
+# above (e.g. reset credential.helper on WSL/Linux where osxkeychain is absent).
+# Missing files are silently ignored.
+[include]
+    path = ~/Developer/ghq/github.com/dandavison/delta/themes.gitconfig
+    # A local gitconfig, outside of version control.
+    path = ~/.gitconfig-local
