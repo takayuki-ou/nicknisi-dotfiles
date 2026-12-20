@@ -8,7 +8,7 @@
 # - animation_fps: maximum frames per second. 0.0 follows each display’s refresh opportunities.
 # - animation_easing: ease_out_cubic (default) launches immediately and decelerates cleanly
 #   with minimal resize churn. Other options include spring (momentum-carrying), ease_in_out, and linear.
-animate = true
+animate = false
 animation_duration = 0.215
 animation_fps = 0.0
 animation_easing = "ease_out_cubic"
@@ -231,7 +231,7 @@ show_empty_workspaces = true
 
 [settings.ui.menu_bar]
 # enable menu bar workspace indicators
-enabled = true
+enabled = false
 # if enabled, it will show all workspaces including empty ones. disabled because this
 # tends to take up too much room in the menubar and then is auto hidden by macos
 show_empty = false
@@ -559,8 +559,8 @@ comb1 = "Alt + Shift"
 "Alt + 2" = { switch_to_workspace = 2 }
 "Alt + 3" = { switch_to_workspace = 3 }
 
-"comb1 + 0" = { move_window_to_workspace = 0 }
-"comb1 + 1" = { move_window_to_workspace = 1 }
+"Alt + Shift + 0" = { move_window_to_workspace = 0, follow = true }
+"Alt + Shift + 1" = { move_window_to_workspace = 1 }
 "comb1 + 2" = { move_window_to_workspace = 2 }
 "comb1 + 3" = { move_window_to_workspace = 3 }
 
